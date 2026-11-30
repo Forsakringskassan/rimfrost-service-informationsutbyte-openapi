@@ -1,0 +1,163 @@
+openapi: 3.0.3
+info:
+  title: Informationsutbyte API
+  version: 1.0.0
+  description: API för informationsutbyte.
+
+paths:
+  /individ/fysiskperson/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Den fysiska personens id
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [IndividController]
+      operationId: getFysiskPerson
+      summary: Hämta fysisk person
+      description: Hämtar den fysiska person som är knuten till id.
+      responses:
+        '200':
+          description: Fysisk person hämtad OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FysiskPerson'
+        '400':
+          description: Bad request (t.ex. felaktigt id)
+        '404':
+          description: Fysisk person hittades inte
+        '500':
+          description: Internt serverfel
+    put:
+      tags: [IndividController]
+      operationId: putFysiskPerson
+      summary: Uppdatera fysisk person
+      description: >
+        Uppdaterar den fysiska person som är knuten till id och registrerar
+        informationsutbyteshändelsen som orsakade uppdateringen.
+        fysiskPerson.id måste vara samma som id i sökvägen.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PutFysiskPersonRequest'
+      responses:
+        '200':
+          description: Fysisk person uppdaterad OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FysiskPerson'
+        '400':
+          description: Bad request (t.ex. felaktigt id, id i sökväg och body skiljer sig åt eller felaktig request body)
+        '404':
+          description: Fysisk person hittades inte
+        '500':
+          description: Internt serverfel
+
+components:
+  schemas:
+    FysiskPerson:
+      type: object
+      required:
+        - id
+        - pnr
+        - fornamn
+        - efternamn
+        - kon
+        - inkomst
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unikt id för den fysiska personen
+        pnr:
+          type: string
+          description: Personnummer
+        fornamn:
+          type: string
+          description: Förnamn
+        efternamn:
+          type: string
+          description: Efternamn
+        kon:
+          type: string
+          description: Kön
+        inkomst:
+          $ref: '#/components/schemas/Inkomst'
+
+    Inkomst:
+      type: object
+      required:
+        - id
+        - version
+        - belopp
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unikt id för inkomsten
+        version:
+          type: integer
+          format: int32
+          description: Inkomstens version
+        belopp:
+          type: number
+          format: double
+          description: Inkomstens belopp
+
+    Informationsutbyteshandelse:
+      type: object
+      required:
+        - uppgiftslamnandeTypId
+        - mottagare
+        - kanaltypId
+        - orsak
+      properties:
+        uppgiftslamnandeTypId:
+          type: string
+          format: uuid
+          description: Id för typ av uppgiftslämnande
+        mottagare:
+          $ref: '#/components/schemas/Idtyp'
+        kanaltypId:
+          type: string
+          format: uuid
+          description: Id för kanaltyp
+        orsak:
+          type: string
+          description: Orsak till informationsutbytet
+
+    PutFysiskPersonRequest:
+      type: object
+      required:
+        - fysiskPerson
+        - informationsutbyteshandelse
+      properties:
+        fysiskPerson:
+          $ref: '#/components/schemas/FysiskPerson'
+        informationsutbyteshandelse:
+          $ref: '#/components/schemas/Informationsutbyteshandelse'
+
+    Idtyp:
+      type: object
+      description: Identifierare för en mottagare
+      required:
+        - typId
+        - varde
+      properties:
+        typId:
+          type: string
+          format: uuid
+          description: Unikt ID som identifierar vilken typ av värde som anges
+        varde:
+          type: string
+          description: ID-värde som identifieras av typ
+      example:
+        typId: "4c34906c-03d9-425f-9a1a-062ef6eb88c7"
+        varde: "19901010-1234"
