@@ -5,20 +5,19 @@ info:
   description: API för informationsutbyte.
 
 paths:
-  /individ/fysiskperson/{id}:
+  /individ/fysiskperson/{pnr}:
     parameters:
-      - name: id
+      - name: pnr
         in: path
         required: true
-        description: Den fysiska personens id
+        description: Den fysiska personens personnummer
         schema:
           type: string
-          format: uuid
     get:
       tags: [IndividController]
       operationId: getFysiskPerson
       summary: Hämta fysisk person
-      description: Hämtar den fysiska person som är knuten till id.
+      description: Hämtar den fysiska person som är knuten till personnumret.
       responses:
         '200':
           description: Fysisk person hämtad OK
@@ -27,7 +26,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FysiskPerson'
         '400':
-          description: Bad request (t.ex. felaktigt id)
+          description: Bad request (t.ex. felaktigt personnummer)
         '404':
           description: Fysisk person hittades inte
         '500':
@@ -37,9 +36,9 @@ paths:
       operationId: putFysiskPerson
       summary: Uppdatera fysisk person
       description: >
-        Uppdaterar den fysiska person som är knuten till id och registrerar
+        Uppdaterar den fysiska person som är knuten till personnumret och registrerar
         informationsutbyteshändelsen som orsakade uppdateringen.
-        fysiskPerson.id måste vara samma som id i sökvägen.
+        fysiskPerson.pnr måste vara samma som pnr i sökvägen.
       requestBody:
         required: true
         content:
@@ -54,7 +53,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FysiskPerson'
         '400':
-          description: Bad request (t.ex. felaktigt id, id i sökväg och body skiljer sig åt eller felaktig request body)
+          description: Bad request (t.ex. felaktigt personnummer, pnr i sökväg och body skiljer sig åt eller felaktig request body)
         '404':
           description: Fysisk person hittades inte
         '500':
@@ -70,7 +69,7 @@ components:
         - fornamn
         - efternamn
         - kon
-        - inkomst
+        - inkomster
       properties:
         id:
           type: string
@@ -88,16 +87,33 @@ components:
         kon:
           type: string
           description: Kön
-        inkomst:
-          $ref: '#/components/schemas/Inkomst'
+        inkomster:
+          type: array
+          description: Den fysiska personens inkomster
+          items:
+            $ref: '#/components/schemas/Inkomst'
 
     Inkomst:
       type: object
+      description: Gemensam bastyp för alla inkomster. Fältet typ avgör vilken subtyp inkomsten är.
       required:
+        - typ
         - id
         - version
         - belopp
+        - datum
+        - from
+      discriminator:
+        propertyName: typ
+        mapping:
+          TJANST: '#/components/schemas/InkomstAvTjanst'
+          KAPITAL: '#/components/schemas/InkomstAvKapital'
+          NARINGSVERKSAMHET: '#/components/schemas/InkomstAvNaringsverksamhet'
       properties:
+        typ:
+          type: string
+          enum: [ TJANST, KAPITAL, NARINGSVERKSAMHET ]
+          description: Specificerar vilken typ av inkomst det är
         id:
           type: string
           format: uuid
@@ -110,6 +126,79 @@ components:
           type: number
           format: double
           description: Inkomstens belopp
+        datum:
+          type: string
+          format: date-time
+          description: Datum för inkomsten
+        from:
+          type: string
+          format: date-time
+          description: Från och med
+        tom:
+          type: string
+          format: date-time
+          description: Till och med. Saknas om perioden är tillsvidare
+        beskrivning:
+          type: string
+          description: Beskrivning av inkomsten
+
+    InkomstAvTjanst:
+      description: Inkomst av tjänst
+      allOf:
+        - $ref: '#/components/schemas/Inkomst'
+        - type: object
+          required:
+            - periodiseringar
+          properties:
+            periodiseringar:
+              type: array
+              description: Inkomstens fördelning över perioder
+              items:
+                $ref: '#/components/schemas/Periodisering'
+
+    Periodisering:
+      type: object
+      required:
+        - id
+        - version
+        - from
+        - tom
+        - summaForPeriod
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unikt id för periodiseringen
+        version:
+          type: integer
+          format: int32
+          description: Periodiseringens version
+        from:
+          type: string
+          format: date-time
+          description: Från och med
+        tom:
+          type: string
+          format: date-time
+          description: Till och med
+        summaForPeriod:
+          type: number
+          format: double
+          description: Summa för perioden
+
+    InkomstAvKapital:
+      description: Inkomst av kapital
+      allOf:
+        - $ref: '#/components/schemas/Inkomst'
+        - type: object
+          properties: {}
+
+    InkomstAvNaringsverksamhet:
+      description: Inkomst av näringsverksamhet
+      allOf:
+        - $ref: '#/components/schemas/Inkomst'
+        - type: object
+          properties: {}
 
     Informationsutbyteshandelse:
       type: object
@@ -118,6 +207,7 @@ components:
         - mottagare
         - kanaltypId
         - orsak
+        - handelsedatum
       properties:
         uppgiftslamnandeTypId:
           type: string
@@ -132,6 +222,10 @@ components:
         orsak:
           type: string
           description: Orsak till informationsutbytet
+        handelsedatum:
+          type: string
+          format: date-time
+          description: Tidpunkt då informationsutbyteshändelsen inträffade
 
     PutFysiskPersonRequest:
       type: object
