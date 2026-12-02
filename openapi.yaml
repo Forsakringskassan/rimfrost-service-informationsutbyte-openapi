@@ -1,0 +1,309 @@
+openapi: 3.0.3
+info:
+  title: Informationsutbyte API
+  version: 1.0.0
+  description: API för informationsutbyte.
+
+paths:
+  /individ/sok:
+    post:
+      tags: [IndividController]
+      operationId: searchIndivid
+      summary: Sök individ
+      description: >
+        Söker efter en individ utifrån en identifierare (t.ex. personnummer).
+        Returnerar individens id som sedan används vid GET och PUT mot
+        /individ/{id}.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Idtyp'
+      responses:
+        '200':
+          description: Individ hittad OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SokIndividResponse'
+        '400':
+          description: Bad request (t.ex. felaktig identifierare)
+        '404':
+          description: Individ hittades inte
+        '500':
+          description: Internt serverfel
+
+  /individ/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Individens id, hämtat via /individ/sok
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [IndividController]
+      operationId: getIndivid
+      summary: Hämta individ
+      description: Hämtar den individ som är knuten till id.
+      responses:
+        '200':
+          description: Individ hämtad OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Individ'
+        '400':
+          description: Bad request (t.ex. felaktigt id)
+        '404':
+          description: Individ hittades inte
+        '500':
+          description: Internt serverfel
+    put:
+      tags: [IndividController]
+      operationId: putIndivid
+      summary: Uppdatera individ
+      description: >
+        Uppdaterar den individ som är knuten till id och registrerar
+        informationsutbyteshändelsen som orsakade uppdateringen.
+        individ.id måste vara samma som id i sökvägen.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PutIndividRequest'
+      responses:
+        '200':
+          description: Individ uppdaterad OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Individ'
+        '400':
+          description: Bad request (t.ex. felaktigt id, id i sökväg och body skiljer sig åt eller felaktig request body)
+        '404':
+          description: Individ hittades inte
+        '500':
+          description: Internt serverfel
+
+components:
+  schemas:
+    SokIndividResponse:
+      type: object
+      required:
+        - id
+        - fornamn
+        - efternamn
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Individens id, används vid GET och PUT mot /individ/{id}
+        fornamn:
+          type: string
+          description: Förnamn
+        efternamn:
+          type: string
+          description: Efternamn
+
+    Individ:
+      type: object
+      required:
+        - id
+        - fysiskPerson
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unikt id för individen
+        fysiskPerson:
+          $ref: '#/components/schemas/FysiskPerson'
+
+    FysiskPerson:
+      type: object
+      required:
+        - pnr
+        - fornamn
+        - efternamn
+        - kon
+        - inkomster
+      properties:
+        pnr:
+          type: string
+          description: Personnummer
+        fornamn:
+          type: string
+          description: Förnamn
+        efternamn:
+          type: string
+          description: Efternamn
+        kon:
+          type: string
+          description: Kön
+        inkomster:
+          type: array
+          description: Den fysiska personens inkomster
+          items:
+            $ref: '#/components/schemas/Inkomst'
+
+    Inkomst:
+      type: object
+      description: Gemensam bastyp för alla inkomster. Fältet typ avgör vilken subtyp inkomsten är.
+      required:
+        - typ
+        - id
+        - version
+        - belopp
+        - datum
+        - from
+      discriminator:
+        propertyName: typ
+        mapping:
+          TJANST: '#/components/schemas/InkomstAvTjanst'
+          KAPITAL: '#/components/schemas/InkomstAvKapital'
+          NARINGSVERKSAMHET: '#/components/schemas/InkomstAvNaringsverksamhet'
+      properties:
+        typ:
+          type: string
+          enum: [ TJANST, KAPITAL, NARINGSVERKSAMHET ]
+          description: Specificerar vilken typ av inkomst det är
+        id:
+          type: string
+          format: uuid
+          description: Unikt id för inkomsten
+        version:
+          type: integer
+          format: int32
+          description: Inkomstens version
+        belopp:
+          type: number
+          format: double
+          description: Inkomstens belopp
+        datum:
+          type: string
+          format: date
+          description: Datum för inkomsten
+        from:
+          type: string
+          format: date
+          description: Från och med
+        tom:
+          type: string
+          format: date
+          description: Till och med. Saknas om perioden är tillsvidare
+        beskrivning:
+          type: string
+          description: Beskrivning av inkomsten
+
+    InkomstAvTjanst:
+      description: Inkomst av tjänst
+      allOf:
+        - $ref: '#/components/schemas/Inkomst'
+        - type: object
+          required:
+            - periodiseringar
+          properties:
+            periodiseringar:
+              type: array
+              description: Inkomstens fördelning över perioder
+              items:
+                $ref: '#/components/schemas/Periodisering'
+
+    Periodisering:
+      type: object
+      required:
+        - id
+        - version
+        - from
+        - tom
+        - summaForPeriod
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unikt id för periodiseringen
+        version:
+          type: integer
+          format: int32
+          description: Periodiseringens version
+        from:
+          type: string
+          format: date
+          description: Från och med
+        tom:
+          type: string
+          format: date
+          description: Till och med
+        summaForPeriod:
+          type: number
+          format: double
+          description: Summa för perioden
+
+    InkomstAvKapital:
+      description: Inkomst av kapital
+      allOf:
+        - $ref: '#/components/schemas/Inkomst'
+
+    InkomstAvNaringsverksamhet:
+      description: Inkomst av näringsverksamhet
+      allOf:
+        - $ref: '#/components/schemas/Inkomst'
+
+    Informationsutbyteshandelse:
+      type: object
+      required:
+        - uppgiftslamnandeTypId
+        - mottagare
+        - kanaltypId
+        - orsak
+        - handelsedatum
+      properties:
+        uppgiftslamnandeTypId:
+          type: string
+          format: uuid
+          description: Id för typ av uppgiftslämnande
+        mottagare:
+          $ref: '#/components/schemas/Idtyp'
+        kanaltypId:
+          type: string
+          format: uuid
+          description: Id för kanaltyp
+        orsak:
+          type: string
+          description: Orsak till informationsutbytet
+        handelsedatum:
+          type: string
+          format: date-time
+          description: Tidpunkt då informationsutbyteshändelsen inträffade
+
+    PutIndividRequest:
+      type: object
+      required:
+        - individ
+        - informationsutbyteshandelse
+      properties:
+        individ:
+          $ref: '#/components/schemas/Individ'
+        informationsutbyteshandelse:
+          $ref: '#/components/schemas/Informationsutbyteshandelse'
+
+    Idtyp:
+      type: object
+      description: Identifierare för en individ eller mottagare
+      required:
+        - typId
+        - varde
+      properties:
+        typId:
+          type: string
+          format: uuid
+          description: Unikt ID som identifierar vilken typ av värde som anges
+        varde:
+          type: string
+          description: ID-värde som identifieras av typ
+      example:
+        typId: "4c34906c-03d9-425f-9a1a-062ef6eb88c7"
+        varde: "19901010-1234"
