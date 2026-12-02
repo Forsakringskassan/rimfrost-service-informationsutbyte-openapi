@@ -184,15 +184,15 @@ components:
           description: Inkomstens belopp
         datum:
           type: string
-          format: date-time
+          format: date
           description: Datum för inkomsten
         from:
           type: string
-          format: date-time
+          format: date
           description: Från och med
         tom:
           type: string
-          format: date-time
+          format: date
           description: Till och med. Saknas om perioden är tillsvidare
         beskrivning:
           type: string
@@ -231,11 +231,11 @@ components:
           description: Periodiseringens version
         from:
           type: string
-          format: date-time
+          format: date
           description: Från och med
         tom:
           type: string
-          format: date-time
+          format: date
           description: Till och med
         summaForPeriod:
           type: number
@@ -246,15 +246,11 @@ components:
       description: Inkomst av kapital
       allOf:
         - $ref: '#/components/schemas/Inkomst'
-        - type: object
-          properties: {}
 
     InkomstAvNaringsverksamhet:
       description: Inkomst av näringsverksamhet
       allOf:
         - $ref: '#/components/schemas/Inkomst'
-        - type: object
-          properties: {}
 
     Informationsutbyteshandelse:
       type: object
