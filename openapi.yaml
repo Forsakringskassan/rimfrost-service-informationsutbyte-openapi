@@ -8,12 +8,12 @@ paths:
   /individ/sok:
     post:
       tags: [IndividController]
-      operationId: searchForIndivid
+      operationId: searchIndivid
       summary: Sök individ
       description: >
         Söker efter en individ utifrån en identifierare (t.ex. personnummer).
         Returnerar individens id som sedan används vid GET och PUT mot
-        /individ/fysiskperson/{id}.
+        /individ/{id}.
       requestBody:
         required: true
         content:
@@ -34,58 +34,58 @@ paths:
         '500':
           description: Internt serverfel
 
-  /individ/fysiskperson/{id}:
+  /individ/{id}:
     parameters:
       - name: id
         in: path
         required: true
-        description: Den fysiska personens id, hämtat via /individ/sok
+        description: Individens id, hämtat via /individ/sok
         schema:
           type: string
           format: uuid
     get:
       tags: [IndividController]
-      operationId: getFysiskPerson
-      summary: Hämta fysisk person
-      description: Hämtar den fysiska person som är knuten till id.
+      operationId: getIndivid
+      summary: Hämta individ
+      description: Hämtar den individ som är knuten till id.
       responses:
         '200':
-          description: Fysisk person hämtad OK
+          description: Individ hämtad OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FysiskPerson'
+                $ref: '#/components/schemas/Individ'
         '400':
           description: Bad request (t.ex. felaktigt id)
         '404':
-          description: Fysisk person hittades inte
+          description: Individ hittades inte
         '500':
           description: Internt serverfel
     put:
       tags: [IndividController]
-      operationId: putFysiskPerson
-      summary: Uppdatera fysisk person
+      operationId: putIndivid
+      summary: Uppdatera individ
       description: >
-        Uppdaterar den fysiska person som är knuten till id och registrerar
+        Uppdaterar den individ som är knuten till id och registrerar
         informationsutbyteshändelsen som orsakade uppdateringen.
-        fysiskPerson.id måste vara samma som id i sökvägen.
+        individ.id måste vara samma som id i sökvägen.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PutFysiskPersonRequest'
+              $ref: '#/components/schemas/PutIndividRequest'
       responses:
         '200':
-          description: Fysisk person uppdaterad OK
+          description: Individ uppdaterad OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FysiskPerson'
+                $ref: '#/components/schemas/Individ'
         '400':
           description: Bad request (t.ex. felaktigt id, id i sökväg och body skiljer sig åt eller felaktig request body)
         '404':
-          description: Fysisk person hittades inte
+          description: Individ hittades inte
         '500':
           description: Internt serverfel
 
@@ -101,7 +101,7 @@ components:
         id:
           type: string
           format: uuid
-          description: Individens id, används vid GET och PUT mot /individ/fysiskperson/{id}
+          description: Individens id, används vid GET och PUT mot /individ/{id}
         fornamn:
           type: string
           description: Förnamn
@@ -109,20 +109,28 @@ components:
           type: string
           description: Efternamn
 
-    FysiskPerson:
+    Individ:
       type: object
       required:
         - id
+        - fysiskPerson
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unikt id för individen
+        fysiskPerson:
+          $ref: '#/components/schemas/FysiskPerson'
+
+    FysiskPerson:
+      type: object
+      required:
         - pnr
         - fornamn
         - efternamn
         - kon
         - inkomster
       properties:
-        id:
-          type: string
-          format: uuid
-          description: Unikt id för den fysiska personen
         pnr:
           type: string
           description: Personnummer
@@ -275,14 +283,14 @@ components:
           format: date-time
           description: Tidpunkt då informationsutbyteshändelsen inträffade
 
-    PutFysiskPersonRequest:
+    PutIndividRequest:
       type: object
       required:
-        - fysiskPerson
+        - individ
         - informationsutbyteshandelse
       properties:
-        fysiskPerson:
-          $ref: '#/components/schemas/FysiskPerson'
+        individ:
+          $ref: '#/components/schemas/Individ'
         informationsutbyteshandelse:
           $ref: '#/components/schemas/Informationsutbyteshandelse'
 
