@@ -1,0 +1,22 @@
+# rimfrost-service-informationsutbyte-openapi changelog
+
+Changelog of rimfrost-service-informationsutbyte-openapi.
+
+## 0.0.1 (2026-12-02)
+
+### Bug Fixes
+
+-  comments ([3ca8a](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte-openapi/commit/3ca8a0a8cc68827) Nils Elveros)  
+-  switch to individ instead of fysiskperson ([123e0](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte-openapi/commit/123e0e52b7eb520) Nils Elveros)  
+-  add search and use id in get/put ([2fb41](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte-openapi/commit/2fb41708d21ba42) Nils Elveros)  
+-  add different types of inkomster ([1deda](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte-openapi/commit/1dedabf73e9b666) Nils Elveros)  
+-  added initial openapi ([d024c](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte-openapi/commit/d024c68672e6f58) Nils Elveros)  
+
+### Other changes
+
+**Initial commit**
+
+
+[4a823](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte-openapi/commit/4a823c6636438f1) NilsElveros *2026-11-27 14:17:10*
+
+
