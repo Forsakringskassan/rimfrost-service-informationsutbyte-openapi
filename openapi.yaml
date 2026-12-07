@@ -266,7 +266,9 @@ components:
           format: uuid
           description: Id för typ av uppgiftslämnande
         mottagare:
-          $ref: '#/components/schemas/Idtyp'
+          type: string
+          format: uuid
+          description: UUID för individen som är mottagare av informationsutbytet
         kanaltypId:
           type: string
           format: uuid
