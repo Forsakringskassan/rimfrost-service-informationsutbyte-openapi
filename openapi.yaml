@@ -40,6 +40,9 @@ paths:
         Uppdaterar den individ som är knuten till id och registrerar
         informationsutbyteshändelsen som orsakade uppdateringen.
         individ.id måste vara samma som id i sökvägen.
+        Tjänsten extraherar handläggarens identitet (mottagare) ur
+        Authorization-headern (`Bearer <typId>:<varde>`) — anroparen
+        behöver inte skicka med mottagare i request-bodyn.
       requestBody:
         required: true
         content:
@@ -209,7 +212,6 @@ components:
       type: object
       required:
         - uppgiftslamnandeTypId
-        - mottagare
         - kanaltypId
         - orsak
         - handelsedatum
@@ -218,8 +220,6 @@ components:
           type: string
           format: uuid
           description: Id för typ av uppgiftslämnande
-        mottagare:
-          $ref: '#/components/schemas/Idtyp'
         kanaltypId:
           type: string
           format: uuid
@@ -243,20 +243,3 @@ components:
         informationsutbyteshandelse:
           $ref: '#/components/schemas/Informationsutbyteshandelse'
 
-    Idtyp:
-      type: object
-      description: Identifierare för en individ eller mottagare
-      required:
-        - typId
-        - varde
-      properties:
-        typId:
-          type: string
-          format: uuid
-          description: Unikt ID som identifierar vilken typ av värde som anges
-        varde:
-          type: string
-          description: ID-värde som identifieras av typ
-      example:
-        typId: "4c34906c-03d9-425f-9a1a-062ef6eb88c7"
-        varde: "19901010-1234"
