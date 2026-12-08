@@ -1,3 +1,12 @@
+## 0.0.2 (2026-12-08)
+
+### Bug Fixes
+
+-  remove /sok, it has been moved to individ-openapi ([a6439](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte-openapi/commit/a64390477097a88) Nils Elveros)  
+
+### Dependency updates
+
+- update forsakringskassan/.github digest to 1c8b290 ([0a658](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte-openapi/commit/0a6585c1448aa09) renovate[bot])  
 # rimfrost-service-informationsutbyte-openapi changelog
 
 Changelog of rimfrost-service-informationsutbyte-openapi.
