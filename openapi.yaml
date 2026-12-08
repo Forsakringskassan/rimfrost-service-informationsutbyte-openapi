@@ -5,41 +5,12 @@ info:
   description: API för informationsutbyte.
 
 paths:
-  /individ/sok:
-    post:
-      tags: [IndividController]
-      operationId: searchIndivid
-      summary: Sök individ
-      description: >
-        Söker efter en individ utifrån en identifierare (t.ex. personnummer).
-        Returnerar individens id som sedan används vid GET och PUT mot
-        /individ/{id}.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Idtyp'
-      responses:
-        '200':
-          description: Individ hittad OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SokIndividResponse'
-        '400':
-          description: Bad request (t.ex. felaktig identifierare)
-        '404':
-          description: Individ hittades inte
-        '500':
-          description: Internt serverfel
-
   /individ/{id}:
     parameters:
       - name: id
         in: path
         required: true
-        description: Individens id, hämtat via /individ/sok
+        description: Individens id
         schema:
           type: string
           format: uuid
@@ -91,24 +62,6 @@ paths:
 
 components:
   schemas:
-    SokIndividResponse:
-      type: object
-      required:
-        - id
-        - fornamn
-        - efternamn
-      properties:
-        id:
-          type: string
-          format: uuid
-          description: Individens id, används vid GET och PUT mot /individ/{id}
-        fornamn:
-          type: string
-          description: Förnamn
-        efternamn:
-          type: string
-          description: Efternamn
-
     Individ:
       type: object
       required:
