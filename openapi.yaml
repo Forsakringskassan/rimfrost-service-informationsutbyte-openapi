@@ -32,14 +32,23 @@ paths:
           description: Individ hittades inte
         '500':
           description: Internt serverfel
-    put:
-      tags: [IndividController]
-      operationId: putIndivid
-      summary: Uppdatera individ
+
+  /individ/{individId}/inkomst:
+    parameters:
+      - name: individId
+        in: path
+        required: true
+        description: Individens id
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags: [InkomstController]
+      operationId: postInkomst
+      summary: Skapa inkomst
       description: >
-        Uppdaterar den individ som är knuten till id och registrerar
-        informationsutbyteshändelsen som orsakade uppdateringen.
-        individ.id måste vara samma som id i sökvägen.
+        Skapar en ny inkomst för den individ som är knuten till individId och
+        registrerar informationsutbyteshändelsen som orsakade ändringen.
         Tjänsten extraherar handläggarens identitet (mottagare) ur
         Authorization-headern (`Bearer <typId>:<varde>`) — anroparen
         behöver inte skicka med mottagare i request-bodyn.
@@ -48,18 +57,66 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PutIndividRequest'
+              $ref: '#/components/schemas/PostInkomstRequest'
       responses:
-        '200':
-          description: Individ uppdaterad OK
+        '201':
+          description: Inkomst skapad OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Individ'
+                $ref: '#/components/schemas/Inkomst'
         '400':
-          description: Bad request (t.ex. felaktigt id, id i sökväg och body skiljer sig åt eller felaktig request body)
+          description: Bad request (t.ex. felaktigt id eller felaktig request body)
         '404':
           description: Individ hittades inte
+        '500':
+          description: Internt serverfel
+
+  /individ/{individId}/inkomst/{inkomstId}:
+    parameters:
+      - name: individId
+        in: path
+        required: true
+        description: Individens id
+        schema:
+          type: string
+          format: uuid
+      - name: inkomstId
+        in: path
+        required: true
+        description: Inkomstens id
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags: [InkomstController]
+      operationId: patchInkomst
+      summary: Uppdatera inkomst
+      description: >
+        Uppdaterar delar av den inkomst som är knuten till inkomstId och
+        registrerar informationsutbyteshändelsen som orsakade ändringen.
+        Endast de fält som skickas med i inkomst uppdateras.
+        Inkomstens typ kan inte ändras.
+        Tjänsten extraherar handläggarens identitet (mottagare) ur
+        Authorization-headern (`Bearer <typId>:<varde>`) — anroparen
+        behöver inte skicka med mottagare i request-bodyn.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchInkomstRequest'
+      responses:
+        '200':
+          description: Inkomst uppdaterad OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inkomst'
+        '400':
+          description: Bad request (t.ex. felaktigt id eller felaktig request body)
+        '404':
+          description: Individ eller inkomst hittades inte
         '500':
           description: Internt serverfel
 
@@ -232,14 +289,142 @@ components:
           format: date-time
           description: Tidpunkt då informationsutbyteshändelsen inträffade
 
-    PutIndividRequest:
+    PostInkomstRequest:
       type: object
       required:
-        - individ
+        - inkomst
         - informationsutbyteshandelse
       properties:
-        individ:
-          $ref: '#/components/schemas/Individ'
+        inkomst:
+          $ref: '#/components/schemas/NyInkomst'
+        informationsutbyteshandelse:
+          $ref: '#/components/schemas/Informationsutbyteshandelse'
+
+    NyInkomst:
+      type: object
+      description: >
+        En inkomst som ska skapas. id och version sätts av tjänsten.
+        Fältet typ avgör vilken subtyp inkomsten är.
+      required:
+        - typ
+        - belopp
+        - datum
+        - from
+      discriminator:
+        propertyName: typ
+        mapping:
+          TJANST: '#/components/schemas/NyInkomstAvTjanst'
+          KAPITAL: '#/components/schemas/NyInkomstAvKapital'
+          NARINGSVERKSAMHET: '#/components/schemas/NyInkomstAvNaringsverksamhet'
+      properties:
+        typ:
+          type: string
+          enum: [ TJANST, KAPITAL, NARINGSVERKSAMHET ]
+          description: Specificerar vilken typ av inkomst det är
+        belopp:
+          type: number
+          format: double
+          description: Inkomstens belopp
+        datum:
+          type: string
+          format: date
+          description: Datum för inkomsten
+        from:
+          type: string
+          format: date
+          description: Från och med
+        tom:
+          type: string
+          format: date
+          description: Till och med. Saknas om perioden är tillsvidare
+        beskrivning:
+          type: string
+          description: Beskrivning av inkomsten
+
+    NyInkomstAvTjanst:
+      description: Ny inkomst av tjänst
+      allOf:
+        - $ref: '#/components/schemas/NyInkomst'
+        - type: object
+          required:
+            - periodiseringar
+          properties:
+            periodiseringar:
+              type: array
+              description: Inkomstens fördelning över perioder
+              items:
+                $ref: '#/components/schemas/NyPeriodisering'
+
+    NyInkomstAvKapital:
+      description: Ny inkomst av kapital
+      allOf:
+        - $ref: '#/components/schemas/NyInkomst'
+
+    NyInkomstAvNaringsverksamhet:
+      description: Ny inkomst av näringsverksamhet
+      allOf:
+        - $ref: '#/components/schemas/NyInkomst'
+
+    NyPeriodisering:
+      type: object
+      description: En periodisering som ska skapas. id och version sätts av tjänsten.
+      required:
+        - from
+        - tom
+        - summaForPeriod
+      properties:
+        from:
+          type: string
+          format: date
+          description: Från och med
+        tom:
+          type: string
+          format: date
+          description: Till och med
+        summaForPeriod:
+          type: number
+          format: double
+          description: Summa för perioden
+
+    InkomstPatch:
+      type: object
+      description: >
+        Fält som ska uppdateras på en inkomst. Fält som utelämnas lämnas oförändrade.
+        periodiseringar gäller endast inkomst av typen TJANST och ersätter hela listan.
+      properties:
+        belopp:
+          type: number
+          format: double
+          description: Inkomstens belopp
+        datum:
+          type: string
+          format: date
+          description: Datum för inkomsten
+        from:
+          type: string
+          format: date
+          description: Från och med
+        tom:
+          type: string
+          format: date
+          description: Till och med
+        beskrivning:
+          type: string
+          description: Beskrivning av inkomsten
+        periodiseringar:
+          type: array
+          description: Inkomstens fördelning över perioder (endast TJANST)
+          items:
+            $ref: '#/components/schemas/Periodisering'
+
+    PatchInkomstRequest:
+      type: object
+      required:
+        - inkomst
+        - informationsutbyteshandelse
+      properties:
+        inkomst:
+          $ref: '#/components/schemas/InkomstPatch'
         informationsutbyteshandelse:
           $ref: '#/components/schemas/Informationsutbyteshandelse'
 
