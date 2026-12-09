@@ -97,9 +97,6 @@ paths:
         registrerar informationsutbyteshändelsen som orsakade ändringen.
         Endast de fält som skickas med i inkomst uppdateras.
         Inkomstens typ kan inte ändras.
-        Tjänsten extraherar handläggarens identitet (mottagare) ur
-        Authorization-headern (`Bearer <typId>:<varde>`) — anroparen
-        behöver inte skicka med mottagare i request-bodyn.
       requestBody:
         required: true
         content:
@@ -271,7 +268,6 @@ components:
         - uppgiftslamnandeTypId
         - kanaltypId
         - orsak
-        - handelsedatum
       properties:
         uppgiftslamnandeTypId:
           type: string
@@ -284,10 +280,6 @@ components:
         orsak:
           type: string
           description: Orsak till informationsutbytet
-        handelsedatum:
-          type: string
-          format: date-time
-          description: Tidpunkt då informationsutbyteshändelsen inträffade
 
     PostInkomstRequest:
       type: object
