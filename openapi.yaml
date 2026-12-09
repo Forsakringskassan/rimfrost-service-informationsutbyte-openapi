@@ -117,6 +117,104 @@ paths:
         '500':
           description: Internt serverfel
 
+  /individ/{individId}/inkomst/{inkomstId}/periodisering:
+    parameters:
+      - name: individId
+        in: path
+        required: true
+        description: Individens id
+        schema:
+          type: string
+          format: uuid
+      - name: inkomstId
+        in: path
+        required: true
+        description: Inkomstens id
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags: [PeriodiseringController]
+      operationId: postPeriodisering
+      summary: Skapa periodisering
+      description: >
+        Skapar en ny periodisering för den inkomst som är knuten till inkomstId och
+        registrerar informationsutbyteshändelsen som orsakade ändringen.
+        Periodiseringar kan endast skapas för inkomst av typen TJANST.
+        Tjänsten extraherar handläggarens identitet (mottagare) ur
+        Authorization-headern (`Bearer <typId>:<varde>`) — anroparen
+        behöver inte skicka med mottagare i request-bodyn.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostPeriodiseringRequest'
+      responses:
+        '201':
+          description: Periodisering skapad OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Periodisering'
+        '400':
+          description: Bad request (t.ex. felaktigt id, felaktig request body eller inkomst som inte är av typen TJANST)
+        '404':
+          description: Individ eller inkomst hittades inte
+        '500':
+          description: Internt serverfel
+
+  /individ/{individId}/inkomst/{inkomstId}/periodisering/{periodiseringId}:
+    parameters:
+      - name: individId
+        in: path
+        required: true
+        description: Individens id
+        schema:
+          type: string
+          format: uuid
+      - name: inkomstId
+        in: path
+        required: true
+        description: Inkomstens id
+        schema:
+          type: string
+          format: uuid
+      - name: periodiseringId
+        in: path
+        required: true
+        description: Periodiseringens id
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags: [PeriodiseringController]
+      operationId: patchPeriodisering
+      summary: Uppdatera periodisering
+      description: >
+        Uppdaterar delar av den periodisering som är knuten till periodiseringId och
+        registrerar informationsutbyteshändelsen som orsakade ändringen.
+        Endast de fält som skickas med i periodisering uppdateras.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchPeriodiseringRequest'
+      responses:
+        '200':
+          description: Periodisering uppdaterad OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Periodisering'
+        '400':
+          description: Bad request (t.ex. felaktigt id eller felaktig request body)
+        '404':
+          description: Individ, inkomst eller periodisering hittades inte
+        '500':
+          description: Internt serverfel
+
 components:
   schemas:
     Individ:
@@ -417,6 +515,45 @@ components:
       properties:
         inkomst:
           $ref: '#/components/schemas/InkomstPatch'
+        informationsutbyteshandelse:
+          $ref: '#/components/schemas/Informationsutbyteshandelse'
+
+    PostPeriodiseringRequest:
+      type: object
+      required:
+        - periodisering
+        - informationsutbyteshandelse
+      properties:
+        periodisering:
+          $ref: '#/components/schemas/NyPeriodisering'
+        informationsutbyteshandelse:
+          $ref: '#/components/schemas/Informationsutbyteshandelse'
+
+    PeriodiseringPatch:
+      type: object
+      description: Fält som ska uppdateras på en periodisering. Fält som utelämnas lämnas oförändrade.
+      properties:
+        from:
+          type: string
+          format: date
+          description: Från och med
+        tom:
+          type: string
+          format: date
+          description: Till och med
+        summaForPeriod:
+          type: number
+          format: double
+          description: Summa för perioden
+
+    PatchPeriodiseringRequest:
+      type: object
+      required:
+        - periodisering
+        - informationsutbyteshandelse
+      properties:
+        periodisering:
+          $ref: '#/components/schemas/PeriodiseringPatch'
         informationsutbyteshandelse:
           $ref: '#/components/schemas/Informationsutbyteshandelse'
 
