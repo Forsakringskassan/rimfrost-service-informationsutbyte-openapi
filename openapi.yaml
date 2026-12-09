@@ -382,7 +382,7 @@ components:
       type: object
       description: >
         Fält som ska uppdateras på en inkomst. Fält som utelämnas lämnas oförändrade.
-        periodiseringar gäller endast inkomst av typen TJANST och ersätter hela listan.
+        periodiseringar gäller endast inkomst av typen TJANST.
       properties:
         belopp:
           type: number
