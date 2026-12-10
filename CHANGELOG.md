@@ -1,3 +1,13 @@
+## 0.0.3 (2026-12-10)
+
+### Bug Fixes
+
+-  add periodisering ([32780](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte-openapi/commit/32780431cf694c9) Nils Elveros)  
+-  update comment ([9ba00](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte-openapi/commit/9ba004b8aaa96a4) Nils Elveros)  
+-  remove handelsedatum in informationsutbyteshandelse ([a5cb9](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte-openapi/commit/a5cb9e0a55a82a3) Nils Elveros)  
+-  remove put and instead use POST and PATCH on inkomst ([b21a5](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte-openapi/commit/b21a5ba7abb47ea) Nils Elveros)  
+-  ta bort mottagare från Informationsutbyteshandelse — hämtas från Authorization-header ([cd0bf](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte-openapi/commit/cd0bfa9a40aab82) Ulf Slunga)  
+
 ## 0.0.2 (2026-12-08)
 
 ### Bug Fixes
