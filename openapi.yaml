@@ -435,15 +435,6 @@ components:
       description: Ny inkomst av tjänst
       allOf:
         - $ref: '#/components/schemas/NyInkomst'
-        - type: object
-          required:
-            - periodiseringar
-          properties:
-            periodiseringar:
-              type: array
-              description: Inkomstens fördelning över perioder
-              items:
-                $ref: '#/components/schemas/NyPeriodisering'
 
     NyInkomstAvKapital:
       description: Ny inkomst av kapital
@@ -480,7 +471,6 @@ components:
       type: object
       description: >
         Fält som ska uppdateras på en inkomst. Fält som utelämnas lämnas oförändrade.
-        periodiseringar gäller endast inkomst av typen TJANST.
       properties:
         belopp:
           type: number
@@ -501,11 +491,6 @@ components:
         beskrivning:
           type: string
           description: Beskrivning av inkomsten
-        periodiseringar:
-          type: array
-          description: Inkomstens fördelning över perioder (endast TJANST)
-          items:
-            $ref: '#/components/schemas/Periodisering'
 
     PatchInkomstRequest:
       type: object
