@@ -1,3 +1,10 @@
+## 0.0.4 (2026-12-16)
+
+### Bug Fixes
+
+-  remove periodisering from inkomst patch and post ([afa79](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte-openapi/commit/afa79b27fb02917) Nils Elveros)  
+-  **deps**  update jackson monorepo ([8f1c2](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte-openapi/commit/8f1c285d9bb6a3e) renovate[bot])  
+
 ## 0.0.3 (2026-12-10)
 
 ### Bug Fixes
